@@ -1,0 +1,23 @@
+services:
+  worker:
+    command:
+      - sh
+      - -ec
+      - |
+        if [ "$$GEMINI_FREE_TIER_CONFIRMED" = "1" ] || [ "$$GEMINI_ALLOW_BILLABLE" = "1" ]; then
+          GEMINI_API_KEY="$$(cat /run/secrets/gemini_api_key)"
+          export GEMINI_API_KEY
+        fi
+        exec python -m app.worker
+    environment:
+      AI_PROVIDER: gemini
+      GEMINI_FREE_TIER_CONFIRMED: "${GEMINI_FREE_TIER_CONFIRMED:-0}"
+      GEMINI_ALLOW_BILLABLE: "${GEMINI_ALLOW_BILLABLE:-0}"
+      AI_INPUT_MICROUSD_PER_MILLION: "${AI_INPUT_MICROUSD_PER_MILLION:-0}"
+      AI_OUTPUT_MICROUSD_PER_MILLION: "${AI_OUTPUT_MICROUSD_PER_MILLION:-0}"
+      AI_OUTPUT_LIMIT: "${AI_OUTPUT_LIMIT:-2000}"
+    secrets: [gemini_api_key]
+
+secrets:
+  gemini_api_key:
+    file: "${AI_KEY_PATH:?Set the protected Gemini key file path}"

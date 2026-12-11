@@ -1,0 +1,21 @@
+services:
+  worker:
+    environment:
+      AI_ORIGIN: "${AI_ORIGIN:?Configure the provider origin}"
+      AI_TEXT_MODEL: "${AI_TEXT_MODEL:?Configure a text model}"
+      AI_VISION_MODEL: "${AI_VISION_MODEL:-}"
+      AI_KEY_FILE: /run/secrets/ai_key
+      AI_CONTEXT_LIMIT: "${AI_CONTEXT_LIMIT:-24000}"
+      AI_OUTPUT_LIMIT: "${AI_OUTPUT_LIMIT:-2000}"
+      AI_TIMEOUT_SECONDS: "${AI_TIMEOUT_SECONDS:-25}"
+      AI_MAX_CALLS: "${AI_MAX_CALLS:-12}"
+      AI_MAX_VISION_CALLS: "${AI_MAX_VISION_CALLS:-4}"
+      AI_MAX_RUN_TOKENS: "${AI_MAX_RUN_TOKENS:-120000}"
+      AI_MAX_RUN_MICROUSD: "${AI_MAX_RUN_MICROUSD:-100000}"
+      AI_INPUT_MICROUSD_PER_MILLION: "${AI_INPUT_MICROUSD_PER_MILLION:?Configure input pricing}"
+      AI_OUTPUT_MICROUSD_PER_MILLION: "${AI_OUTPUT_MICROUSD_PER_MILLION:?Configure output pricing}"
+    secrets: [ai_key]
+
+secrets:
+  ai_key:
+    file: "${AI_KEY_PATH:?Configure a protected provider key file}"
