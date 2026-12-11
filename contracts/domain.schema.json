@@ -1,0 +1,911 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:procurement-intelligence:single-user:2.0.0",
+  "title": "Single-user MVP domain boundaries",
+  "description": "Structure only; source, case, type, decimal and relationship checks are additional application requirements.",
+  "$defs": {
+    "RatedCapacity": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+          "maxLength": 24
+        },
+        "unit": {
+          "enum": [
+            "kW",
+            "kVA"
+          ]
+        },
+        "rating": {
+          "enum": [
+            "COP",
+            "PRP",
+            "ESP",
+            "LTP",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "unit",
+        "rating"
+      ],
+      "additionalProperties": false
+    },
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,2})?$",
+          "maxLength": 21
+        },
+        "currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "COP"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "Value": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 4000
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/RatedCapacity"
+        },
+        {
+          "$ref": "#/$defs/Money"
+        }
+      ]
+    },
+    "TextEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "source_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "const": "TEXT_RANGE"
+        },
+        "text_artifact_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset_unit": {
+          "const": "UNICODE_CODEPOINT"
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "source_revision",
+        "source_hash",
+        "kind",
+        "text_artifact_hash",
+        "start",
+        "end",
+        "offset_unit",
+        "excerpt"
+      ],
+      "additionalProperties": false
+    },
+    "PageEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "source_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "const": "PAGE_REGION"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "derivative_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "source_revision",
+        "source_hash",
+        "kind",
+        "page",
+        "derivative_hash",
+        "region",
+        "excerpt"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TextEvidence"
+        },
+        {
+          "$ref": "#/$defs/PageEvidence"
+        }
+      ]
+    },
+    "KnownFact": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "status": {
+          "const": "KNOWN"
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        },
+        "reason": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "field",
+        "evidence_refs",
+        "status",
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "UnknownFact": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "status": {
+          "const": "UNKNOWN"
+        },
+        "value": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "field",
+        "evidence_refs",
+        "status",
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "ConflictFact": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "status": {
+          "const": "CONFLICT"
+        },
+        "value": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/Value"
+              },
+              "method": {
+                "enum": [
+                  "NATIVE_TEXT",
+                  "OCR",
+                  "VISION",
+                  "MODEL"
+                ]
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "value",
+              "method",
+              "evidence_refs"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "field",
+        "evidence_refs",
+        "status",
+        "value",
+        "reason",
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "Fact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/KnownFact"
+        },
+        {
+          "$ref": "#/$defs/UnknownFact"
+        },
+        {
+          "$ref": "#/$defs/ConflictFact"
+        }
+      ]
+    },
+    "ExtractionProposal": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "quotation_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "schema_version",
+        "quotation_label",
+        "facts",
+        "evidence",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
+    "ExtractionBatch": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExtractionProposal"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "coverage_complete": {
+          "type": "boolean"
+        },
+        "coverage_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 0,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "schema_version",
+        "proposals",
+        "coverage_complete",
+        "coverage_notes"
+      ],
+      "additionalProperties": false
+    },
+    "FieldDefinition": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "enum": [
+            "text",
+            "integer",
+            "decimal",
+            "boolean",
+            "enum",
+            "money",
+            "rated_capacity"
+          ]
+        },
+        "report_if_missing": {
+          "type": "boolean"
+        },
+        "allowed_values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "type",
+        "report_if_missing"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "enum"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "allowed_values"
+            ]
+          }
+        }
+      ]
+    },
+    "Rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "operator": {
+              "enum": [
+                "eq",
+                "gte",
+                "lte"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/Value"
+            }
+          },
+          "required": [
+            "id",
+            "field",
+            "label",
+            "mandatory",
+            "operator",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "operator": {
+              "const": "in"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Value"
+              },
+              "minItems": 1,
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "id",
+            "field",
+            "label",
+            "mandatory",
+            "operator",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "operator": {
+              "const": "exists"
+            }
+          },
+          "required": [
+            "id",
+            "field",
+            "label",
+            "mandatory",
+            "operator"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "operator": {
+              "const": "rated_capacity_at_least"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "maxLength": 24
+            },
+            "unit": {
+              "enum": [
+                "kW",
+                "kVA"
+              ]
+            },
+            "rating": {
+              "enum": [
+                "COP",
+                "PRP",
+                "ESP",
+                "LTP"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "field",
+            "label",
+            "mandatory",
+            "operator",
+            "value",
+            "unit",
+            "rating"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RuleSet": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "direction": {
+                "enum": [
+                  "MINIMIZE",
+                  "MAXIMIZE"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "schema_version",
+        "fields",
+        "rules",
+        "preferences"
+      ],
+      "additionalProperties": false
+    },
+    "FxSnapshot": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "mode": {
+          "enum": [
+            "PROVIDED",
+            "MANUAL",
+            "EXTERNAL"
+          ]
+        },
+        "base_currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "COP"
+          ]
+        },
+        "quote_currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "COP"
+          ]
+        },
+        "rate": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,8})?$",
+          "maxLength": 27
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "response_hash": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "mode",
+        "base_currency",
+        "quote_currency",
+        "rate",
+        "effective_date",
+        "recorded_at",
+        "source_note",
+        "source_url",
+        "response_hash"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "MANUAL",
+                  "EXTERNAL"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effective_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "EXTERNAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "base_currency": {
+                "const": "EUR"
+              },
+              "quote_currency": {
+                "const": "USD"
+              },
+              "source_url": {
+                "const": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+              },
+              "response_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

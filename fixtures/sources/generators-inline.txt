@@ -1,0 +1,5 @@
+Caso ficticio: solicitud de generador de al menos 1.200 kW COP. A:
+1.200 kW COP, USD 185.000, entrega 21 días, garantía 12 meses; B:
+1.500 kVA PRP, USD 160.000, entrega 14 días; C: 1.250 kW COP, EUR
+170.000, entrega 35 días, garantía no indicada; A2: copia exacta de A.
+Cambio ficticio: 1 EUR = 1,10 USD.

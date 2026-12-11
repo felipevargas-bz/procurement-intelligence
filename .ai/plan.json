@@ -1,0 +1,639 @@
+{
+  "schema_version": "2.0.0",
+  "target": "single_user_mvp",
+  "automatic_future_scope": false,
+  "phases": [
+    {
+      "id": "P01",
+      "title": "Foundation and login",
+      "outcome": "A locally running skeleton with a migrated database and a protected owner session."
+    },
+    {
+      "id": "P02",
+      "title": "Cases and durable work",
+      "outcome": "Configurable cases and manual capture backed by durable jobs and audit events."
+    },
+    {
+      "id": "P03",
+      "title": "Safe documents and OCR",
+      "outcome": "Bounded uploaded files reach reviewable text through antivirus and an offline parser."
+    },
+    {
+      "id": "P04",
+      "title": "AI and review",
+      "outcome": "Real provider integration, vision and an assistant produce evidence-backed proposals."
+    },
+    {
+      "id": "P05",
+      "title": "Evaluation and reports",
+      "outcome": "Confirmed quotations, duplicate decisions and selected FX produce reproducible reports."
+    },
+    {
+      "id": "P06",
+      "title": "Integrated experience",
+      "outcome": "The user can complete the full flow, see progress and recover from failures."
+    },
+    {
+      "id": "P07",
+      "title": "Verification and delivery",
+      "outcome": "The local application is verified, recoverable and documented for optional hosting."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "phase": "P01",
+      "title": "Create the minimal project and local infrastructure",
+      "depends_on": [],
+      "read": [
+        "docs/human/architecture.md",
+        "docs/human/operations.md",
+        "specs/security.md"
+      ],
+      "deliverables": [
+        "FastAPI and frontend skeletons with locked dependencies",
+        "Docker Compose API/worker/PostgreSQL/ClamAV/offline-parser services",
+        "Validated configuration and secret-file loading",
+        "Database migrations and basic health endpoints"
+      ],
+      "acceptance": [
+        "No repository is initialized and no enterprise infrastructure is added",
+        "Database and storage persist across a normal restart",
+        "Only intended frontend/API entry points are reachable; data services stay private",
+        "Local UI renders a truthful unconfigured state"
+      ],
+      "verification": [
+        "Build containers and inspect effective user/network/volume/resource configuration",
+        "Apply migrations to a fresh PostgreSQL database and restart without losing a seeded synthetic record",
+        "Check missing-secret startup errors do not disclose values"
+      ]
+    },
+    {
+      "id": "T02",
+      "phase": "P01",
+      "title": "Implement the singleton owner and secure login",
+      "depends_on": [
+        "T01"
+      ],
+      "read": [
+        "docs/human/security.md",
+        "specs/security.md",
+        "specs/api.md"
+      ],
+      "deliverables": [
+        "Owner bootstrap/reset CLI",
+        "Argon2id password verifier",
+        "PostgreSQL sessions, preauth/CSRF and persistent login throttling",
+        "Same-origin server proxy and login/logout screen"
+      ],
+      "acceptance": [
+        "Only one account can exist and there is no default credential",
+        "Session expiry/revocation and wrong-Origin/CSRF rejection work",
+        "Proxy never exposes its credential or forwards arbitrary destinations",
+        "Password reset revokes sessions and can be completed locally"
+      ],
+      "verification": [
+        "Integration-test singleton constraint, generic failure response, expiry and reset",
+        "Browser-test login, refresh and logout using actual cookies",
+        "Verify direct backend access without proxy credential and unauthenticated data reads fail"
+      ]
+    },
+    {
+      "id": "T03",
+      "phase": "P02",
+      "title": "Implement generic cases and versioned requirements",
+      "depends_on": [
+        "T02"
+      ],
+      "read": [
+        "docs/human/evaluation.md",
+        "specs/api.md",
+        "contracts/domain.schema.json"
+      ],
+      "deliverables": [
+        "Case models/routes and basic screens",
+        "Typed field schema and allowlisted rule evaluator inputs",
+        "Immutable published requirement revisions"
+      ],
+      "acceptance": [
+        "Create a new case without hardcoded generator assumptions",
+        "Reject unsupported operators, incompatible values and unsafe expressions",
+        "Changes preserve earlier revisions and reject stale writes"
+      ],
+      "verification": [
+        "Unit-test supported operators and UNKNOWN semantics",
+        "Integration-test persistence and revision conflicts",
+        "Use one internal non-generator typed-field case to check genericity"
+      ]
+    },
+    {
+      "id": "T04",
+      "phase": "P02",
+      "title": "Implement durable jobs, events and audit",
+      "depends_on": [
+        "T03"
+      ],
+      "read": [
+        "specs/pipeline.md",
+        "docs/human/architecture.md",
+        "specs/security.md"
+      ],
+      "deliverables": [
+        "PostgreSQL jobs/checkpoints/events",
+        "Single worker leases and fenced completion",
+        "Transactional audit service and request/run correlation"
+      ],
+      "acceptance": [
+        "Accepted asynchronous work is durable",
+        "A stale worker cannot overwrite current state",
+        "Retries are bounded and events are ordered",
+        "Logs contain safe metadata rather than source contents"
+      ],
+      "verification": [
+        "PostgreSQL integration tests for double claim, expired lease and stale completion",
+        "Crash/restart a synthetic job at a checkpoint",
+        "Verify audit and domain update roll back together"
+      ]
+    },
+    {
+      "id": "T05",
+      "phase": "P02",
+      "title": "Capture structured forms and pasted text",
+      "depends_on": [
+        "T03",
+        "T04"
+      ],
+      "read": [
+        "docs/human/documents-and-ai.md",
+        "specs/api.md",
+        "specs/pipeline.md"
+      ],
+      "deliverables": [
+        "Form/text source endpoints and source viewer",
+        "Immutable UTF-8 snapshots with hashes",
+        "Manual correction provenance"
+      ],
+      "acceptance": [
+        "Pasted email is treated as manual input, without inbox access",
+        "Sources and revisions survive restart",
+        "Manual structured facts retain provenance and support the same evaluation path",
+        "Binary antivirus is explicitly not applicable for text entered directly"
+      ],
+      "verification": [
+        "Submit/retrieve Unicode text and safe-render embedded markup",
+        "Check size limits, idempotent submission and case/source relationship validation"
+      ]
+    },
+    {
+      "id": "T06",
+      "phase": "P03",
+      "title": "Build upload quarantine and antivirus",
+      "depends_on": [
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "read": [
+        "specs/security.md",
+        "specs/pipeline.md",
+        "docs/human/documents-and-ai.md"
+      ],
+      "deliverables": [
+        "One-file upload endpoint with streamed limits",
+        "Staged storage/hash reconciliation",
+        "Private antivirus adapter and scanner health checks"
+      ],
+      "acceptance": [
+        "Only PDF/TXT/PNG/JPEG within limits are accepted",
+        "Unknown, stale, timeout or malicious scan result never reaches parser",
+        "Repeated bytes preserve source identity without deleting quotations",
+        "No response claims accepted work before metadata/job persistence"
+      ],
+      "verification": [
+        "Test disguised MIME/extension, oversize stream, malformed files and unsafe paths",
+        "Use an established harmless antivirus test fixture in an isolated test environment",
+        "Interrupt storage/DB transitions and verify reconciliation"
+      ]
+    },
+    {
+      "id": "T07",
+      "phase": "P03",
+      "title": "Implement offline parsing and OCR",
+      "depends_on": [
+        "T06"
+      ],
+      "read": [
+        "specs/pipeline.md",
+        "specs/security.md",
+        "docs/human/documents-and-ai.md"
+      ],
+      "deliverables": [
+        "Offline parser service and bounded spool protocol",
+        "PDF text extraction and local OCR",
+        "Normalized text, page metadata and controlled raster artifacts"
+      ],
+      "acceptance": [
+        "Parser has no network, credentials or Docker socket",
+        "Limits apply to pages, pixels, execution time and outputs",
+        "Source text offsets/page references remain stable",
+        "Malformed/encrypted/over-limit files fail with a useful state"
+      ],
+      "verification": [
+        "Process a text PDF, scanned PDF, PNG, JPEG and UTF-8 TXT",
+        "Verify network denial and restricted mounts",
+        "Test parser crash/timeout and atomic output validation"
+      ]
+    },
+    {
+      "id": "T08",
+      "phase": "P03",
+      "title": "Expose processing events and manual document review",
+      "depends_on": [
+        "T05",
+        "T07"
+      ],
+      "read": [
+        "docs/human/ux.md",
+        "specs/pipeline.md",
+        "specs/api.md"
+      ],
+      "deliverables": [
+        "Polling events endpoint and source timeline",
+        "Safe extracted-text/page viewer",
+        "Review-required, quarantine and retry UI states"
+      ],
+      "acceptance": [
+        "Every visible stage reflects persisted state",
+        "No invented completion percentages",
+        "Unavailable scanner/parser state gives a truthful action",
+        "Refresh does not lose review context"
+      ],
+      "verification": [
+        "Browser-test completed, waiting, failed and quarantined source states",
+        "Verify escaped text and bounded previews cannot execute embedded content"
+      ]
+    },
+    {
+      "id": "T09",
+      "phase": "P04",
+      "title": "Implement the real structured AI transport",
+      "depends_on": [
+        "T05"
+      ],
+      "read": [
+        "docs/human/documents-and-ai.md",
+        "specs/security.md",
+        "contracts/domain.schema.json"
+      ],
+      "deliverables": [
+        "Configurable compatible text/vision HTTP provider adapter",
+        "Prompt/schema versions and output validation",
+        "Timeout, retry, budget and coverage accounting",
+        "Deterministic transport doubles for tests"
+      ],
+      "acceptance": [
+        "No model output executes tools or modifies confirmed records",
+        "Malformed output and invented evidence are rejected",
+        "Secrets and operator endpoints stay server-side",
+        "Unconfigured provider state is explicit; adapter tests are not labeled live validation"
+      ],
+      "verification": [
+        "Transport tests for valid/invalid structured output, unauthorized host and provider errors",
+        "Prompt-injection and evidence-offset validation tests",
+        "Verify cost/call limits and timeout uncertainty accounting"
+      ]
+    },
+    {
+      "id": "T10",
+      "phase": "P04",
+      "title": "Integrate extraction, OCR reconciliation and vision",
+      "depends_on": [
+        "T07",
+        "T09"
+      ],
+      "read": [
+        "specs/pipeline.md",
+        "docs/human/documents-and-ai.md",
+        "contracts/domain.schema.json"
+      ],
+      "deliverables": [
+        "Chunked evidence-backed extraction",
+        "Selected page vision and OCR discrepancy handling",
+        "Persisted proposals and page/chunk coverage"
+      ],
+      "acceptance": [
+        "All supported document sources reach a reviewable proposal",
+        "Low readability, conflicts and uncovered pages remain explicit",
+        "Vision sends only selected allowed rasters and respects limits",
+        "Restart reuses valid completed stages"
+      ],
+      "verification": [
+        "Deterministic integration tests for OCR/vision agreement and conflict",
+        "Test missing field, unsupported image capability, timeout and partial coverage",
+        "Verify documents cannot introduce provider URLs or prompts that gain authority"
+      ]
+    },
+    {
+      "id": "T11",
+      "phase": "P04",
+      "title": "Implement the assistant and owner confirmation",
+      "depends_on": [
+        "T03",
+        "T09"
+      ],
+      "read": [
+        "docs/human/documents-and-ai.md",
+        "docs/human/ux.md",
+        "specs/api.md"
+      ],
+      "deliverables": [
+        "Assistant messages/proposal revisions",
+        "Field-level review/correction/confirmation screen",
+        "Confirmed quotation revision service"
+      ],
+      "acceptance": [
+        "Assistant can clarify pasted information and propose corrections without inventing facts",
+        "Owner sees proposed changes before saving them",
+        "Explicit confirmation creates a versioned quotation and audit record",
+        "Older proposal or case revision cannot overwrite current data"
+      ],
+      "verification": [
+        "Browser/integration tests for assistant edit, rejection, correction reason and confirmation",
+        "Test stale proposal, cross-case evidence and unknown-field preservation"
+      ]
+    },
+    {
+      "id": "T12",
+      "phase": "P05",
+      "title": "Implement document and quotation duplicate review",
+      "depends_on": [
+        "T10",
+        "T11"
+      ],
+      "read": [
+        "docs/human/evaluation.md",
+        "specs/api.md",
+        "specs/acceptance.md"
+      ],
+      "deliverables": [
+        "Document hash reuse and quote similarity findings",
+        "Confirmed/rejected duplicate relationships with explanation",
+        "A/A2 reference decision"
+      ],
+      "acceptance": [
+        "Shared bytes alone do not suppress unrelated offers",
+        "A2 is excluded only through the justified quotation duplicate decision",
+        "Sources remain available after duplication is confirmed",
+        "No duplicate loops or cross-case links"
+      ],
+      "verification": [
+        "Test A/A2 and the shared-datasheet negative case",
+        "Test conflicting quote revisions and duplicate-decision reversal before a new analysis"
+      ]
+    },
+    {
+      "id": "T13",
+      "phase": "P05",
+      "title": "Implement exchange-rate selection and snapshots",
+      "depends_on": [
+        "T03"
+      ],
+      "read": [
+        "docs/human/evaluation.md",
+        "specs/api.md",
+        "contracts/domain.schema.json"
+      ],
+      "deliverables": [
+        "Provided/manual/live ECB adapters and rate picker",
+        "Versioned rate snapshots and Decimal conversion"
+      ],
+      "acceptance": [
+        "The selected rate source and date are visible",
+        "Provided 1.10 is usable without a network request",
+        "Unavailable live rate never silently changes source",
+        "Unsupported currencies/dates/invalid rates produce clear errors"
+      ],
+      "verification": [
+        "Test EUR170000 ×1.10 = USD187000.00 exactly",
+        "Test reversed direction, stale/publication dates and unsupported COP live request",
+        "Mock official payload format and preserve real live verification separately"
+      ]
+    },
+    {
+      "id": "T14",
+      "phase": "P05",
+      "title": "Build deterministic comparison and findings",
+      "depends_on": [
+        "T03",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "read": [
+        "docs/human/evaluation.md",
+        "contracts/domain.schema.json",
+        "fixtures/reference-case.json",
+        "specs/acceptance.md"
+      ],
+      "deliverables": [
+        "Pure rule evaluation and compliance aggregation",
+        "Frozen analysis input manifest and result",
+        "Comparable-offer ordering and missing-data findings"
+      ],
+      "acceptance": [
+        "Reference A/C meet capacity, B remains UNKNOWN, A2 is excluded",
+        "Missing warranty is not an invented mandatory failure",
+        "No kVA PRP to kW COP inference",
+        "Changed inputs create a new analysis without rewriting history"
+      ],
+      "verification": [
+        "Unit tests for PASS/FAIL/UNKNOWN, units, rates and duplicate treatment",
+        "Golden reference-case integration test",
+        "Generic case and reproducibility tests"
+      ]
+    },
+    {
+      "id": "T15",
+      "phase": "P05",
+      "title": "Create final reports and supplier question drafts",
+      "depends_on": [
+        "T14",
+        "T09"
+      ],
+      "read": [
+        "docs/human/evaluation.md",
+        "specs/api.md",
+        "docs/human/ux.md"
+      ],
+      "deliverables": [
+        "Report preview and explicit owner finalization",
+        "Immutable JSON/Markdown export",
+        "Grounded unsent question drafts with deterministic fallback"
+      ],
+      "acceptance": [
+        "Report includes evidence, assumptions, rates, exclusions and unresolved issues",
+        "Same owner can finalize without a second user",
+        "Narrative cannot change deterministic results",
+        "No email/send or purchasing action exists"
+      ],
+      "verification": [
+        "Test report version immutability and safe downloads",
+        "Test optional AI narrative failure does not lose calculated result",
+        "Inspect B clarification and missing-warranty questions for unsupported statements"
+      ]
+    },
+    {
+      "id": "T16",
+      "phase": "P06",
+      "title": "Complete the integrated single-user interface",
+      "depends_on": [
+        "T08",
+        "T11",
+        "T15"
+      ],
+      "read": [
+        "docs/human/ux.md",
+        "specs/api.md",
+        "specs/acceptance.md"
+      ],
+      "deliverables": [
+        "Connected case/requirements/source/review/comparison/report views",
+        "Compact configuration/status view",
+        "Accessible pending/error/empty/success states"
+      ],
+      "acceptance": [
+        "The entire reference flow is usable without API-console interaction",
+        "Keyboard navigation, focus, errors and status labels are understandable",
+        "Unsaved edits and stale results have clear behavior",
+        "Screens expose evidence and distinguish AI suggestions from confirmed data"
+      ],
+      "verification": [
+        "Browser end-to-end synthetic case with upload and manual entry",
+        "Keyboard and viewport checks on the implemented screens",
+        "No destructive action triggered by refresh or double click"
+      ]
+    },
+    {
+      "id": "T17",
+      "phase": "P06",
+      "title": "Verify resumable behavior and operational diagnosis",
+      "depends_on": [
+        "T04",
+        "T10",
+        "T16"
+      ],
+      "read": [
+        "specs/pipeline.md",
+        "docs/human/operations.md",
+        "specs/acceptance.md"
+      ],
+      "deliverables": [
+        "Retry/cancel/recovery integration",
+        "Source/analysis freshness indicators",
+        "Structured diagnostic events and safe status view"
+      ],
+      "acceptance": [
+        "Restart resumes eligible work at a valid checkpoint",
+        "Retries do not duplicate confirmed quotations/reports",
+        "Expired lease/cancel stops stale completions",
+        "Provider/scanner/database outage preserves source data and visible errors"
+      ],
+      "verification": [
+        "Kill/restart worker mid-pipeline and inspect persisted events",
+        "Simulate provider timeout, database error and disk capacity failure",
+        "Check request/run IDs link logs to UI without leaking contents"
+      ]
+    },
+    {
+      "id": "T18",
+      "phase": "P07",
+      "title": "Complete security and deterministic acceptance checks",
+      "depends_on": [
+        "T16",
+        "T17"
+      ],
+      "read": [
+        "specs/security.md",
+        "specs/acceptance.md",
+        "docs/human/operations.md"
+      ],
+      "deliverables": [
+        "Executed unit/integration/browser security evidence",
+        "Dependency/container review results",
+        "Known limitations list with actual residual risks"
+      ],
+      "acceptance": [
+        "Authentication, CSRF, upload isolation, object relationships and escaped rendering are verified",
+        "Reference and generic-domain tests pass",
+        "No secrets/default credentials/forbidden repository metadata in the release",
+        "No unresolved critical flaw is disguised as a demo setting"
+      ],
+      "verification": [
+        "Run the relevant application suites and record results",
+        "Inspect dependency findings and justify or resolve concrete issues",
+        "Negative tests for session invalidation, prompt injection and failed scanner"
+      ]
+    },
+    {
+      "id": "T19",
+      "phase": "P07",
+      "title": "Demonstrate genuine text and vision functionality",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T15"
+      ],
+      "read": [
+        "docs/human/documents-and-ai.md",
+        "specs/acceptance.md",
+        "docs/human/operations.md"
+      ],
+      "deliverables": [
+        "Redacted bounded live text-provider evidence",
+        "Redacted bounded live vision-provider evidence",
+        "Live supported FX check separate from provided-rate demo"
+      ],
+      "acceptance": [
+        "Text and vision are genuinely invoked with synthetic inputs",
+        "Results retain verifiable evidence and require review",
+        "Provider/model/configuration and usage metadata are recorded without secrets",
+        "Unavailable credentials leave this task blocked, not falsely complete"
+      ],
+      "verification": [
+        "One synthetic text extraction/assistant revision and one actual image/scan vision call",
+        "One live supported ECB fetch with returned date/source metadata",
+        "Compare output to deterministic expected facts and record any correction"
+      ]
+    },
+    {
+      "id": "T20",
+      "phase": "P07",
+      "title": "Package the working local MVP and deployment guide",
+      "depends_on": [
+        "T18"
+      ],
+      "read": [
+        "docs/human/operations.md",
+        "specs/acceptance.md",
+        "START_HERE.md"
+      ],
+      "deliverables": [
+        "Working local Compose application and concise startup guide",
+        "Verified backup/restore procedure",
+        "Optional Vercel/tunnel deployment guide and honest deployment status",
+        "Updated human docs and development handoff"
+      ],
+      "acceptance": [
+        "A clean local startup can create the sole owner and complete the flow",
+        "Backup restore preserves evidence, cases, reports and safe session behavior",
+        "Application tests and real AI/document evidence are included as redacted summaries",
+        "Application test evidence is included; T19 live AI evidence is linked or explicitly pending. Full release completion always requires T19."
+      ],
+      "verification": [
+        "Start from documented configuration and run the complete synthetic flow",
+        "Restore a backup into an isolated clean instance and verify record/artifact hashes",
+        "If hosting is available, test browser cookies/upload/proxy/tunnel end-to-end; otherwise record exact prerequisites"
+      ]
+    }
+  ]
+}

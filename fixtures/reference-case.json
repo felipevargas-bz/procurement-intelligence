@@ -1,0 +1,71 @@
+{
+  "fixture_version": "2.0.0",
+  "execution_mode": "SYNTHETIC_EXPECTED",
+  "case": {
+    "id": "case-generators",
+    "title": "Generator quotation comparison",
+    "comparison_currency": "USD"
+  },
+  "rules_path": "fixtures/rules.json",
+  "fx_path": "fixtures/fx-provided.json",
+  "quotes": [
+    {
+      "id": "quote-a",
+      "revision": 1,
+      "review_state": "CONFIRMED_EXPECTED",
+      "proposal_path": "fixtures/proposal-a.json"
+    },
+    {
+      "id": "quote-a2",
+      "revision": 1,
+      "review_state": "CONFIRMED_EXPECTED",
+      "proposal_path": "fixtures/proposal-a2.json"
+    },
+    {
+      "id": "quote-b",
+      "revision": 1,
+      "review_state": "CONFIRMED_EXPECTED",
+      "proposal_path": "fixtures/proposal-b.json"
+    },
+    {
+      "id": "quote-c",
+      "revision": 1,
+      "review_state": "CONFIRMED_EXPECTED",
+      "proposal_path": "fixtures/proposal-c.json"
+    }
+  ],
+  "duplicate_decisions": [
+    {
+      "duplicate_quote": "quote-a2",
+      "canonical_quote": "quote-a",
+      "status": "CONFIRMED_EXPECTED",
+      "reason": "The supplied reference explicitly identifies A2 as a duplicate of A; a real user must confirm this relation in the application."
+    }
+  ],
+  "expected": {
+    "rule_results": {
+      "quote-a": "PASS",
+      "quote-b": "UNKNOWN",
+      "quote-c": "PASS"
+    },
+    "normalized_prices": {
+      "quote-a": "185000.00",
+      "quote-b": "160000.00",
+      "quote-c": "187000.00"
+    },
+    "b_price_comparability": "Shown for transparency; unresolved capacity prevents acceptable-offer ranking.",
+    "unique_quote_count": 3,
+    "comparable_capacity_quotes": [
+      "quote-a",
+      "quote-c"
+    ],
+    "excluded_duplicates": [
+      "quote-a2"
+    ],
+    "price_difference_c_minus_a": "2000.00",
+    "delivery_difference_c_minus_a": 14,
+    "preliminary_candidate": "quote-a",
+    "final_award": null,
+    "missing_warranty_is_mandatory_failure": false
+  }
+}

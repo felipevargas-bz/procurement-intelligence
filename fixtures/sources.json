@@ -1,0 +1,93 @@
+{
+  "sources": [
+    {
+      "id": "src-request",
+      "kind": "MANUAL_TEXT",
+      "revision": 1,
+      "path": "fixtures/sources/generators-request.txt",
+      "sha256": "546bedcdef88dbf4bfb24748743ea4005251f9beae63ec221814c169534f11a0",
+      "media_type": "text/plain",
+      "label": "REQUEST"
+    },
+    {
+      "id": "src-a",
+      "kind": "MANUAL_TEXT",
+      "revision": 1,
+      "path": "fixtures/sources/generators-a.txt",
+      "sha256": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "media_type": "text/plain",
+      "label": "A"
+    },
+    {
+      "id": "src-a2",
+      "kind": "MANUAL_TEXT",
+      "revision": 1,
+      "path": "fixtures/sources/generators-a2.txt",
+      "sha256": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "media_type": "text/plain",
+      "label": "A2"
+    },
+    {
+      "id": "src-b",
+      "kind": "MANUAL_TEXT",
+      "revision": 1,
+      "path": "fixtures/sources/generators-b.txt",
+      "sha256": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "media_type": "text/plain",
+      "label": "B"
+    },
+    {
+      "id": "src-c",
+      "kind": "MANUAL_TEXT",
+      "revision": 1,
+      "path": "fixtures/sources/generators-c.txt",
+      "sha256": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "media_type": "text/plain",
+      "label": "C"
+    }
+  ],
+  "binary_fixtures": [
+    {
+      "path": "fixtures/files/offer-a-copy.pdf",
+      "sha256": "aa2399c0c7644ed48b7b9de8ba68c44f524acffe15ee4d595c75f7314bdaf857",
+      "size_bytes": 1870,
+      "expected_quote": "A",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    },
+    {
+      "path": "fixtures/files/offer-a.pdf",
+      "sha256": "aa2399c0c7644ed48b7b9de8ba68c44f524acffe15ee4d595c75f7314bdaf857",
+      "size_bytes": 1870,
+      "expected_quote": "A",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    },
+    {
+      "path": "fixtures/files/offer-b.txt",
+      "sha256": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "size_bytes": 77,
+      "expected_quote": "B",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    },
+    {
+      "path": "fixtures/files/offer-c-scan.pdf",
+      "sha256": "c63ebf8b89b1b655bfe8a435b962802a9e3808d843088d835364b19b030e1e9e",
+      "size_bytes": 36418,
+      "expected_quote": "C",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    },
+    {
+      "path": "fixtures/files/offer-c.jpg",
+      "sha256": "0d1aa897af116247a83ed93a33b1e22911351c7ca3dd48c2e6060b80b68433e1",
+      "size_bytes": 53965,
+      "expected_quote": "C",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    },
+    {
+      "path": "fixtures/files/offer-c.png",
+      "sha256": "e41cf29b43843fd806bf0f273e8e0b54bbfe417719cf25b519f30fd51c1017ab",
+      "size_bytes": 40708,
+      "expected_quote": "C",
+      "purpose": "Synthetic file ingestion fixture; not a recorded runtime result."
+    }
+  ]
+}

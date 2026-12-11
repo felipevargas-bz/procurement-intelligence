@@ -1,0 +1,13 @@
+{
+  "schema_version": "2.0.0",
+  "id": "fx-provided-110",
+  "mode": "PROVIDED",
+  "base_currency": "EUR",
+  "quote_currency": "USD",
+  "rate": "1.10",
+  "effective_date": null,
+  "recorded_at": "2026-12-10T12:00:00Z",
+  "source_note": "Fictional supplied reference rate. Market effective date was not supplied. Recorded timestamp is synthetic fixture metadata.",
+  "source_url": null,
+  "response_hash": null
+}

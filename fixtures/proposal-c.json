@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0.0",
+  "quotation_label": "C",
+  "facts": [
+    {
+      "field": "capacity",
+      "status": "KNOWN",
+      "value": {
+        "amount": "1250",
+        "unit": "kW",
+        "rating": "COP"
+      },
+      "evidence_refs": [
+        "ev-c-capacity"
+      ],
+      "reason": null
+    },
+    {
+      "field": "price",
+      "status": "KNOWN",
+      "value": {
+        "amount": "170000",
+        "currency": "EUR"
+      },
+      "evidence_refs": [
+        "ev-c-price"
+      ],
+      "reason": null
+    },
+    {
+      "field": "delivery_days",
+      "status": "KNOWN",
+      "value": 35,
+      "evidence_refs": [
+        "ev-c-delivery_days"
+      ],
+      "reason": null
+    },
+    {
+      "field": "warranty_months",
+      "status": "UNKNOWN",
+      "value": null,
+      "evidence_refs": [],
+      "reason": "The supplied quotation does not state a warranty period."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-c-capacity",
+      "source_id": "src-c",
+      "source_revision": 1,
+      "source_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "start": 28,
+      "end": 39,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "1250 kW COP"
+    },
+    {
+      "id": "ev-c-price",
+      "source_id": "src-c",
+      "source_revision": 1,
+      "source_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "start": 47,
+      "end": 57,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "EUR 170000"
+    },
+    {
+      "id": "ev-c-delivery_days",
+      "source_id": "src-c",
+      "source_revision": 1,
+      "source_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "883f307606e8ce471615068235dc0ec9a72fde277e64eeeade3150d2ba4e5174",
+      "start": 68,
+      "end": 75,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "35 days"
+    }
+  ],
+  "findings": [
+    "Warranty period is not stated; no minimum warranty requirement was supplied."
+  ]
+}

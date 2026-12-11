@@ -1,0 +1,100 @@
+{
+  "schema_version": "2.0.0",
+  "quotation_label": "A",
+  "facts": [
+    {
+      "field": "capacity",
+      "status": "KNOWN",
+      "value": {
+        "amount": "1200",
+        "unit": "kW",
+        "rating": "COP"
+      },
+      "evidence_refs": [
+        "ev-a-capacity"
+      ],
+      "reason": null
+    },
+    {
+      "field": "price",
+      "status": "KNOWN",
+      "value": {
+        "amount": "185000",
+        "currency": "USD"
+      },
+      "evidence_refs": [
+        "ev-a-price"
+      ],
+      "reason": null
+    },
+    {
+      "field": "delivery_days",
+      "status": "KNOWN",
+      "value": 21,
+      "evidence_refs": [
+        "ev-a-delivery_days"
+      ],
+      "reason": null
+    },
+    {
+      "field": "warranty_months",
+      "status": "KNOWN",
+      "value": 12,
+      "evidence_refs": [
+        "ev-a-warranty_months"
+      ],
+      "reason": null
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-a-capacity",
+      "source_id": "src-a",
+      "source_revision": 1,
+      "source_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "start": 28,
+      "end": 39,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "1200 kW COP"
+    },
+    {
+      "id": "ev-a-price",
+      "source_id": "src-a",
+      "source_revision": 1,
+      "source_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "start": 47,
+      "end": 57,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "USD 185000"
+    },
+    {
+      "id": "ev-a-delivery_days",
+      "source_id": "src-a",
+      "source_revision": 1,
+      "source_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "start": 68,
+      "end": 75,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "21 days"
+    },
+    {
+      "id": "ev-a-warranty_months",
+      "source_id": "src-a",
+      "source_revision": 1,
+      "source_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "222c99b68f275b45a6ad956d10e1a73b8539157f284c85189a57f08c7dea024f",
+      "start": 86,
+      "end": 95,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "12 months"
+    }
+  ],
+  "findings": []
+}

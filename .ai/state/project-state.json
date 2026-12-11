@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0.0",
+  "target": "single_user_mvp",
+  "release_status": "blocked",
+  "application_implemented": true,
+  "hosted_deployment": "not_deployed",
+  "tasks": {
+    "T01": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T02": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T03": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T04": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T05": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T06": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T07": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T08": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T09": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T10": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T11": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T12": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T13": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T14": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T15": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T16": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T17": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T18": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    },
+    "T19": {
+      "status": "blocked",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": "Live image-only vision through the application remains to be verified."
+    },
+    "T20": {
+      "status": "done",
+      "evidence": [
+        "docs/human/verification.md"
+      ],
+      "blocker": null
+    }
+  },
+  "last_completed_task": "T20",
+  "next_action": "Run the bounded synthetic scan-vision check through the application using the active provider before claiming end-to-end vision verification."
+}

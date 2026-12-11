@@ -1,0 +1,5 @@
+Procurement request: minimum rated capacity of 1200 kW COP.
+Comparison preferences: lower normalized price and shorter delivery among comparable offers.
+Provided reference rate: 1 EUR = 1.10 USD.
+The supplied text explicitly declares quotation A2 to be a duplicate of quotation A.
+No maximum price, maximum delivery time, or minimum warranty is specified.

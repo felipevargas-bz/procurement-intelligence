@@ -1,0 +1,13 @@
+{
+  "schema_version": "2.0.0",
+  "id": "fx-manual-example",
+  "mode": "MANUAL",
+  "base_currency": "EUR",
+  "quote_currency": "USD",
+  "rate": "1.12",
+  "effective_date": "2026-12-10",
+  "recorded_at": "2026-12-10T12:00:00Z",
+  "source_note": "Synthetic operator-entered example, not a market observation.",
+  "source_url": null,
+  "response_hash": null
+}

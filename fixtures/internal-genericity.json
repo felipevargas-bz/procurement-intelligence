@@ -1,0 +1,26 @@
+{
+  "purpose": "Internal engineering check; not an additional assessment scenario.",
+  "field": {
+    "key": "memory_gb",
+    "type": "integer"
+  },
+  "rule": {
+    "operator": "gte",
+    "value": 32,
+    "mandatory": true
+  },
+  "cases": [
+    {
+      "value": 32,
+      "expected": "PASS"
+    },
+    {
+      "value": 16,
+      "expected": "FAIL"
+    },
+    {
+      "value": null,
+      "expected": "UNKNOWN"
+    }
+  ]
+}

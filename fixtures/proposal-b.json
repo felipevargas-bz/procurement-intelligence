@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0.0",
+  "quotation_label": "B",
+  "facts": [
+    {
+      "field": "capacity",
+      "status": "KNOWN",
+      "value": {
+        "amount": "1500",
+        "unit": "kVA",
+        "rating": "PRP"
+      },
+      "evidence_refs": [
+        "ev-b-capacity"
+      ],
+      "reason": null
+    },
+    {
+      "field": "price",
+      "status": "KNOWN",
+      "value": {
+        "amount": "160000",
+        "currency": "USD"
+      },
+      "evidence_refs": [
+        "ev-b-price"
+      ],
+      "reason": null
+    },
+    {
+      "field": "delivery_days",
+      "status": "KNOWN",
+      "value": 14,
+      "evidence_refs": [
+        "ev-b-delivery_days"
+      ],
+      "reason": null
+    },
+    {
+      "field": "warranty_months",
+      "status": "UNKNOWN",
+      "value": null,
+      "evidence_refs": [],
+      "reason": "The supplied quotation does not state a warranty period."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-b-capacity",
+      "source_id": "src-b",
+      "source_revision": 1,
+      "source_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "start": 28,
+      "end": 40,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "1500 kVA PRP"
+    },
+    {
+      "id": "ev-b-price",
+      "source_id": "src-b",
+      "source_revision": 1,
+      "source_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "start": 48,
+      "end": 58,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "USD 160000"
+    },
+    {
+      "id": "ev-b-delivery_days",
+      "source_id": "src-b",
+      "source_revision": 1,
+      "source_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "kind": "TEXT_RANGE",
+      "text_artifact_hash": "41cbc0fbfa6a3c24dfde37b129947646e688d46e10ab0eb0fe2560a909f1a6e0",
+      "start": 69,
+      "end": 76,
+      "offset_unit": "UNICODE_CODEPOINT",
+      "excerpt": "14 days"
+    }
+  ],
+  "findings": [
+    "Warranty period is not stated; no minimum warranty requirement was supplied."
+  ]
+}

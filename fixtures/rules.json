@@ -1,0 +1,53 @@
+{
+  "schema_version": "2.0.0",
+  "fields": [
+    {
+      "key": "capacity",
+      "label": "Rated capacity",
+      "type": "rated_capacity",
+      "report_if_missing": true
+    },
+    {
+      "key": "price",
+      "label": "Quotation price",
+      "type": "money",
+      "report_if_missing": true
+    },
+    {
+      "key": "delivery_days",
+      "label": "Delivery days",
+      "type": "integer",
+      "report_if_missing": true,
+      "unit": "day"
+    },
+    {
+      "key": "warranty_months",
+      "label": "Warranty months",
+      "type": "integer",
+      "report_if_missing": true,
+      "unit": "month"
+    }
+  ],
+  "rules": [
+    {
+      "id": "minimum-cop-capacity",
+      "field": "capacity",
+      "label": "At least 1200 kW COP",
+      "mandatory": true,
+      "operator": "rated_capacity_at_least",
+      "value": "1200",
+      "unit": "kW",
+      "rating": "COP"
+    }
+  ],
+  "preferences": [
+    {
+      "field": "normalized_price",
+      "direction": "MINIMIZE"
+    },
+    {
+      "field": "delivery_days",
+      "direction": "MINIMIZE"
+    }
+  ]
+}

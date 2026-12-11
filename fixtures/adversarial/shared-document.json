@@ -1,0 +1,26 @@
+{
+  "execution_mode": "SYNTHETIC_EXPECTED",
+  "document_path": "fixtures/adversarial/shared-datasheet.txt",
+  "sha256": "184b511b828e54188d7113b00f017aa09a899492df792c1761e48d306cd7246b",
+  "quotes": [
+    {
+      "label": "Independent supplier D",
+      "price": {
+        "amount": "100.00",
+        "currency": "USD"
+      }
+    },
+    {
+      "label": "Independent supplier E",
+      "price": {
+        "amount": "125.00",
+        "currency": "USD"
+      }
+    }
+  ],
+  "expected": {
+    "document_bytes_may_be_reused": true,
+    "automatically_excluded_quotes": [],
+    "unique_quote_count": 2
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "examples": [
+    {
+      "path": "fixtures/proposal-a.json",
+      "definition": "ExtractionProposal"
+    },
+    {
+      "path": "fixtures/proposal-a2.json",
+      "definition": "ExtractionProposal"
+    },
+    {
+      "path": "fixtures/proposal-b.json",
+      "definition": "ExtractionProposal"
+    },
+    {
+      "path": "fixtures/proposal-c.json",
+      "definition": "ExtractionProposal"
+    },
+    {
+      "path": "fixtures/rules.json",
+      "definition": "RuleSet"
+    },
+    {
+      "path": "fixtures/fx-provided.json",
+      "definition": "FxSnapshot"
+    },
+    {
+      "path": "fixtures/fx-manual.json",
+      "definition": "FxSnapshot"
+    }
+  ]
+}

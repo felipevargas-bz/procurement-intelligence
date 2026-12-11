@@ -1,0 +1,229 @@
+{
+  "status": "DESIGNED_NOT_IMPLEMENTED",
+  "controls": [
+    {
+      "id": "SEC01",
+      "title": "Single owner and password hashing",
+      "tasks": [
+        "T02"
+      ],
+      "requirements": [
+        "singleton database constraint",
+        "Argon2id hash and no default password",
+        "trusted local bootstrap/reset"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC02",
+      "title": "Session lifecycle and CSRF",
+      "tasks": [
+        "T02",
+        "T18"
+      ],
+      "requirements": [
+        "random opaque cookie credential; digest at rest",
+        "expiry/revocation/rotation",
+        "Origin and CSRF checks including login"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC03",
+      "title": "Proxy boundary and frontend secrets",
+      "tasks": [
+        "T02",
+        "T18",
+        "T20"
+      ],
+      "requirements": [
+        "fixed target and route/header allowlist",
+        "server-only proxy credential",
+        "no browser storage/session leakage"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC04",
+      "title": "Login abuse and safe errors",
+      "tasks": [
+        "T02",
+        "T18"
+      ],
+      "requirements": [
+        "persistent account/source throttling",
+        "bounded generic failures",
+        "no indefinite denial through attacker-controlled locks"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC05",
+      "title": "Object and revision integrity",
+      "tasks": [
+        "T03",
+        "T11",
+        "T14",
+        "T18"
+      ],
+      "requirements": [
+        "verify parent-child relationships",
+        "stale-write rejection",
+        "immutable confirmed analysis/report inputs"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC06",
+      "title": "Upload validation and quarantine",
+      "tasks": [
+        "T06",
+        "T18"
+      ],
+      "requirements": [
+        "streamed request/file limits",
+        "allowlisted types plus content checks",
+        "durable storage and scan-before-parse"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC07",
+      "title": "Malware and parser isolation",
+      "tasks": [
+        "T06",
+        "T07",
+        "T18"
+      ],
+      "requirements": [
+        "scanner failure closed",
+        "no parser network/secrets/socket",
+        "bounded pages/pixels/output/CPU/memory"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC08",
+      "title": "Model containment and evidence",
+      "tasks": [
+        "T09",
+        "T10",
+        "T11",
+        "T18"
+      ],
+      "requirements": [
+        "no tools or arbitrary network destinations",
+        "strict schema/source checks",
+        "review required; unknowns preserved"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC09",
+      "title": "AI usage and external failures",
+      "tasks": [
+        "T09",
+        "T10",
+        "T19"
+      ],
+      "requirements": [
+        "bounded context/output/calls",
+        "explicit coverage and unresolved timeout billing",
+        "real provider checks separated from mocks"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC10",
+      "title": "Financial and rule correctness",
+      "tasks": [
+        "T03",
+        "T13",
+        "T14"
+      ],
+      "requirements": [
+        "Decimal money/rates",
+        "typed allowlisted rules",
+        "frozen rate with date/source; no implicit fallback"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC11",
+      "title": "Job recovery and idempotency",
+      "tasks": [
+        "T04",
+        "T06",
+        "T17"
+      ],
+      "requirements": [
+        "durable acknowledgement",
+        "leases/fencing/atomic checkpoints",
+        "bounded retries/cancellation/idempotent writes"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC12",
+      "title": "Rendering and export safety",
+      "tasks": [
+        "T08",
+        "T15",
+        "T16",
+        "T18"
+      ],
+      "requirements": [
+        "escaped text and safe rasters",
+        "no source HTML execution",
+        "safe content disposition and optional CSV formula defense"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC13",
+      "title": "Least privilege and configuration",
+      "tasks": [
+        "T01",
+        "T07",
+        "T18",
+        "T20"
+      ],
+      "requirements": [
+        "non-root/read-only/restricted services",
+        "private database and antivirus",
+        "validated secret configuration and locked dependencies"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC14",
+      "title": "Audit and privacy",
+      "tasks": [
+        "T04",
+        "T11",
+        "T15",
+        "T17"
+      ],
+      "requirements": [
+        "transactional action metadata",
+        "redacted correlated logs",
+        "no content/credential telemetry"
+      ],
+      "status": "DESIGNED"
+    },
+    {
+      "id": "SEC15",
+      "title": "Backup and delivery honesty",
+      "tasks": [
+        "T19",
+        "T20"
+      ],
+      "requirements": [
+        "isolated restore with integrity verification",
+        "invalidate restored sessions",
+        "clear implemented/mock/live/hosted status"
+      ],
+      "status": "DESIGNED"
+    }
+  ]
+}
