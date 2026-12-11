@@ -1,0 +1,15 @@
+[project]
+name = "procurement-intelligence"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic",
+    "argon2-cffi",
+    "fastapi",
+    "httpx",
+    "psycopg[binary]",
+    "python-multipart",
+    "sqlalchemy>=2,<2.1",
+    "tzdata",
+    "uvicorn",
+]
