@@ -1,0 +1,189 @@
+x-isolation: &isolation
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 64
+  logging:
+    options:
+      max-size: "5m"
+      max-file: "3"
+
+x-database-environment: &database-environment
+  DB_HOST: database
+  DB_NAME: procurement
+
+x-runtime-environment: &runtime-environment
+  <<: *database-environment
+  DB_RUNTIME_USER: procurement_runtime
+  DB_RUNTIME_PASSWORD_FILE: /run/secrets/db_runtime
+
+x-backend: &backend
+  <<: *isolation
+  image: procurement-intelligence-backend:local
+  mem_limit: 512m
+  cpus: 1.0
+  tmpfs: ["/tmp:size=32m,noexec,nosuid,nodev"]
+
+services:
+  database:
+    <<: *isolation
+    build:
+      context: ./infra/postgres
+      additional_contexts:
+        security_updates: ./infra/security-updates
+    user: postgres
+    environment:
+      POSTGRES_DB: procurement
+      POSTGRES_USER: procurement_operator
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_operator
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    secrets: [db_operator, db_migration, db_runtime]
+    volumes:
+      - database_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    tmpfs:
+      - /var/run/postgresql:size=4m,uid=999,gid=999,mode=0700
+      - /tmp:size=32m,noexec,nosuid,nodev
+    networks: [database]
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, procurement_operator, -d, procurement]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    build:
+      context: ./backend
+      additional_contexts:
+        security_updates: ./infra/security-updates
+    command: [alembic, upgrade, head]
+    environment:
+      <<: *database-environment
+      DB_MIGRATION_USER: procurement_migration
+      DB_MIGRATION_PASSWORD_FILE: /run/secrets/db_migration
+    secrets: [db_migration]
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [database]
+
+  api:
+    <<: *backend
+    pull_policy: never
+    environment:
+      <<: *runtime-environment
+      APP_PROFILE: "${APP_PROFILE:-local}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3000}"
+      BACKEND_PROXY_KEY_FILE: /run/secrets/backend_proxy
+    secrets: [db_runtime, backend_proxy]
+    volumes: [files:/storage]
+    networks: [database, upstream]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  web:
+    <<: *isolation
+    build:
+      context: ./frontend
+      additional_contexts:
+        security_updates: ./infra/security-updates
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3000}"
+      BACKEND_ORIGIN: http://api:8000
+      BACKEND_PROXY_KEY_FILE: /run/secrets/backend_proxy
+    secrets: [backend_proxy]
+    tmpfs: ["/tmp:size=32m,noexec,nosuid,nodev"]
+    networks: [upstream, ingress]
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    pull_policy: never
+    command: [python, -m, app.worker]
+    environment: *runtime-environment
+    secrets: [db_runtime]
+    volumes:
+      - files:/storage
+      - parser_active:/spool/input
+      - parser_results:/spool/output:ro
+    networks: [database, scanning, worker_egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  scanner:
+    <<: *isolation
+    build: ./infra/scanner
+    volumes: [signatures:/var/lib/clamav]
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    networks: [scanning, scanner_egress]
+    mem_limit: 2g
+    cpus: 1.0
+    restart: unless-stopped
+
+  parser:
+    <<: *isolation
+    build:
+      context: ./infra/parser
+      additional_contexts:
+        security_updates: ./infra/security-updates
+    network_mode: none
+    volumes:
+      - parser_active:/spool/input:ro
+      - parser_results:/spool/output
+    tmpfs: ["/tmp:size=128m,noexec,nosuid,nodev"]
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+networks:
+  database:
+    internal: true
+  upstream:
+    internal: true
+  scanning:
+    internal: true
+  ingress:
+  worker_egress:
+  scanner_egress:
+
+volumes:
+  database_data:
+  files:
+  signatures:
+  parser_active:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=8m,uid=10001,gid=10001,mode=0755,nosuid,nodev,noexec"
+  parser_results:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=128m,uid=10002,gid=10001,mode=0755,nosuid,nodev,noexec"
+
+secrets:
+  db_operator:
+    file: ${SECRET_DIR:-./.secrets}/db-operator
+  db_migration:
+    file: ${SECRET_DIR:-./.secrets}/db-migration
+  db_runtime:
+    file: ${SECRET_DIR:-./.secrets}/db-runtime
+  backend_proxy:
+    file: ${SECRET_DIR:-./.secrets}/backend-proxy

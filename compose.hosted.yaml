@@ -1,0 +1,7 @@
+services:
+  api:
+    environment:
+      APP_PROFILE: https
+      APP_ORIGIN: "${APP_ORIGIN:?Set the exact HTTPS origin of the deployed frontend}"
+    ports:
+      - "127.0.0.1:${API_TUNNEL_PORT:-8000}:8000"
